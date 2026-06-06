@@ -28,15 +28,15 @@ services:
   ebook2audiobook-gpu:
     extends:
       service: ebook2audiobook
-    image: localhost/athomasson2/ebook2audiobook:${DEVICE_TAG:-cu130}
+    image: localhost/athomasson2/ebook2audiobook:${DEVICE_TAG:-cu128}
     build:
       args:
-        DEVICE_TAG: ${DEVICE_TAG:-cu130}
+        DEVICE_TAG: ${DEVICE_TAG:-cu128}
     devices:
       - nvidia.com/gpu=all
-      - /dev/dri:/dev/dri
-      - /dev/kfd:/dev/kfd
-    group_add:
-      - video
-      - render
+      #- /dev/dri:/dev/dri
+      #- /dev/kfd:/dev/kfd
+    #group_add:
+    #  - video
+    #  - render
     profiles: [gpu]

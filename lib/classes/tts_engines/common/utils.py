@@ -211,8 +211,10 @@ class TTSUtils:
             except Exception:
                 is_jetson = False
             # BF16 on Ampere+, FP16 on Turing/Volta — BF16 is safer for autoregressive decoders (XTTS GPT)
+            # However, coqui-tts contains internal calls to .numpy() on tensors on CPU which do not support BFloat16, raising TypeError.
+            # Using Float16 is safer to avoid this crash.
             if cc_major >= 8:
-                amp_dtype = torch.bfloat16
+                amp_dtype = torch.float16
             else:
                 amp_dtype = torch.float16
             # cuDNN base config — benchmark=True is bad for TTS (variable-length inputs)

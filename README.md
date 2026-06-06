@@ -389,7 +389,7 @@ Docker run image:
         CPU:
           docker run -v "./ebooks:/app/ebooks" -v "./audiobooks:/app/audiobooks" -v "./models:/app/models" -v "./voices:/app/voices" -v "./tmp:/app/tmp" --rm -it -p 7860:7860 athomasson2/ebook2audiobook:cpu
         CUDA:
-          docker run -v "./ebooks:/app/ebooks" -v "./audiobooks:/app/audiobooks" -v "./models:/app/models" -v "./voices:/app/voices" -v "./tmp:/app/tmp" --gpus all --rm -it -p 7860:7860 athomasson2/ebook2audiobook:cu[118/122/124/126 etc..]
+          docker run -v "./ebooks:/app/ebooks" -v "./audiobooks:/app/audiobooks" -v "./models:/app/models" -v "./voices:/app/voices" -v "./tmp:/app/tmp" --gpus all --rm -it -p 7860:7860 athomasson2/ebook2audiobook:cu128
         ROCM:
           docker run -v "./ebooks:/app/ebooks" -v "./audiobooks:/app/audiobooks" -v "./models:/app/models" -v "./voices:/app/voices" -v "./tmp:/app/tmp" --device=/dev/kfd --device=/dev/dri --rm -it -p 7860:7860 athomasson2/ebook2audiobook:rocm[6.0/6.1/6.4 etc..]
         XPU:
@@ -627,3 +627,27 @@ We accept any kind of hardware to test our development like:
 - **Calibre**: [Calibre Website](https://calibre-ebook.com)
 - **FFmpeg**: [FFmpeg Website](https://ffmpeg.org)
 - [@shakenbake15 for better chapter saving method](https://github.com/DrewThomasson/ebook2audiobook/issues/8) 
+
+docker run -it --rm \
+  -p 7860:7860 \
+  --gpus all \
+  -v "./ebooks:/app/ebooks" \
+  -v "./audiobooks:/app/audiobooks" \
+  -v "./tmp:/app/tmp" \
+  -e CUDA_VISIBLE_DEVICES=0 \
+  -e FORCE_CUDA=1 \
+  -e NVIDIA_VISIBLE_DEVICES=all \
+  -e NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+  -e TOKENIZERS_PARALLELISM=false \
+  -e NCCL_P2P_DISABLE=0 \
+  -e NCCL_DEBUG=WARN \
+  -e WORKSPACE=/workspace \
+  -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+  -e TZ=America/Los_Angeles \
+  -e LOGLEVEL=DEBUG \
+  --shm-size=8g \
+  --ulimit memlock=-1 \
+  --ulimit stack=67108864 \
+  --entrypoint bash \
+  athomasson2/ebook2audiobook:cu128 \
+  ebook2audiobook.command --script_mode full_docker
